@@ -40,3 +40,32 @@ async def get_volunteers():
         return {"data": volunteers, "count": len(volunteers)}
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"读取数据失败：{str(e)}")
+    
+class volunteer(BaseModel):
+    id: int
+    name: str
+    hours: int
+
+@app.post("/volunteers",summary="添加新的志愿者信息")
+async def add_volunteer(volunteer: volunteer):
+    try:
+        with open(DATA_FILE, "r+", encoding="utf-8") as file:
+            data = json.load(file)
+            
+            for existing in data:
+                if existing["id"] == volunteer.id:
+                    raise HTTPException(status_code=400, detail=f"志愿者ID {volunteer.id} 已存在")
+            
+            # 添加新志愿者（模型转字典直接存入）
+            data.append(volunteer.dict())
+            # 清空文件并写入新数据
+            file.seek(0)
+            file.truncate()
+            json.dump(data, file, ensure_ascii=False, indent=4)
+        
+        return {"message": "志愿者添加成功", "data": volunteer.dict()}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=f"写入数据失败：{str(e)}")
+    
