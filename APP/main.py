@@ -69,3 +69,16 @@ async def add_volunteer(volunteer: volunteer):
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"写入数据失败：{str(e)}")
     
+@app.get("/volunteers/{volunteer_id}",summary="根据ID获取单个志愿者")
+async def get_volunteer(volunteer_id: int):
+    try:
+        with open(DATA_FILE, "r", encoding="utf-8") as file:
+            data = json.load(file)
+        for volunteer in data:
+            if volunteer["id"] == volunteer_id:
+                return {"data": volunteer}
+        raise HTTPException(status_code=404, detail=f"志愿者ID {volunteer_id} 不存在")
+    except HTTPException:
+        raise  # 直接抛出404异常
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=f"读取数据失败：{str(e)}")
