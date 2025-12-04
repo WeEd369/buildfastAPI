@@ -141,3 +141,6 @@ async def delete_volunteer(volunteer_id: int):
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"删除数据失败：{str(e)}")
     
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="127.0.0.1", port=8000)  
