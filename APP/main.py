@@ -111,3 +111,33 @@ async def update_volunteer(volunteer_id: int, updated_volunteer: volunteer):
         raise
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"更新数据失败：{str(e)}")
+
+@app.delete("/volunteers/{volunteer_id}",summary="根据ID删除单个志愿者")
+async def delete_volunteer(volunteer_id: int):
+    try:
+        with open(DATA_FILE, "r+", encoding="utf-8") as file:
+            data = json.load(file)
+            
+            # 查找要删除的志愿者索引
+            delete_index = None
+            for idx, volunteer in enumerate(data):
+                if volunteer["id"] == volunteer_id:
+                    delete_index = idx
+                    break
+            
+            if delete_index is None:
+                raise HTTPException(status_code=404, detail=f"志愿者ID {volunteer_id} 不存在")
+            
+            # 删除数据
+            deleted = data.pop(delete_index)
+            # 清空文件并写入
+            file.seek(0)
+            file.truncate()
+            json.dump(data, file, ensure_ascii=False, indent=4)
+        
+        return {"message": "志愿者删除成功", "data": deleted}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=f"删除数据失败：{str(e)}")
+    
