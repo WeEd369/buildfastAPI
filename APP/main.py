@@ -32,7 +32,7 @@ async def get_volunteers():
     try:
         with open(DATA_FILE, "r", encoding="utf-8") as f:
             volunteers = json.load(f)  # 加载 JSON 数据到 volunteers 列表
-        return {"data": volunteers, "count": len(volunteers)}
+        return {"data": volunteers} # 显示志愿者信息
     except FileNotFoundError:
         print("未找到数据文件，初始化空 volunteers 列表")
         volunteers = [
@@ -40,8 +40,8 @@ async def get_volunteers():
             {"id": 102, "name": "李四", "hours": 40},
             {"id": 103, "name": "王五", "hours": 18},
         ]  # 初始化空数据结构
-        return {"data": volunteers, "count": len(volunteers)}
-    except Exception as e:
+        return {"data": volunteers}
+    except Exception as e: # 抛出404异常，下同
         raise HTTPException(status_code=404, detail=f"读取数据失败：{str(e)}")
 
 
@@ -113,8 +113,8 @@ async def update_volunteer(volunteer_id: int, updated_volunteer: volunteer):
             # 更新数据
             data[update_index] = updated_volunteer.dict()
             # 清空文件并写入
-            file.seek(0)
-            file.truncate()
+            file.seek(0) # 用seek把焦点移动到文件开头
+            file.truncate() # 清空文件内容
             json.dump(data, file, ensure_ascii=False, indent=4)
 
         return {"message": "志愿者信息更新成功", "data": updated_volunteer.dict()}
@@ -133,8 +133,8 @@ async def delete_volunteer(volunteer_id: int):
             # 查找要删除的志愿者索引
             delete_index = None
             for idx, volunteer in enumerate(data):
-                if volunteer["id"] == volunteer_id:
-                    delete_index = idx
+                if volunteer["id"] == volunteer_id: # 键值对对应
+                    delete_index = idx # 把索引赋值给delete_index用于删除
                     break
 
             if delete_index is None:
