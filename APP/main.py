@@ -82,3 +82,32 @@ async def get_volunteer(volunteer_id: int):
         raise  # 直接抛出404异常
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"读取数据失败：{str(e)}")
+
+@app.put("/volunteers/{volunteer_id}",summary="根据ID更新单个志愿者")
+async def update_volunteer(volunteer_id: int, updated_volunteer: volunteer):
+    try:
+        with open(DATA_FILE, "r+", encoding="utf-8") as file:
+            data = json.load(file)
+            
+            # 查找要更新的志愿者索引
+            update_index = None # 初始化为 None
+            for idx, volunteer in enumerate(data):
+                if volunteer["id"] == volunteer_id:
+                    update_index = idx # 找到对应ID的索引,索引是一个整数
+                    break
+            
+            if update_index is None:
+                raise HTTPException(status_code=404, detail=f"志愿者ID {volunteer_id} 不存在")
+            
+            # 更新数据
+            data[update_index] = updated_volunteer.dict()
+            # 清空文件并写入
+            file.seek(0)
+            file.truncate()
+            json.dump(data, file, ensure_ascii=False, indent=4)
+        
+        return {"message": "志愿者信息更新成功", "data": updated_volunteer.dict()}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=f"更新数据失败：{str(e)}")
