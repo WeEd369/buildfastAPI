@@ -33,14 +33,6 @@ async def get_volunteers():
         with open(DATA_FILE, "r", encoding="utf-8") as f:
             volunteers = json.load(f)  # 加载 JSON 数据到 volunteers 列表
         return {"data": volunteers} # 显示志愿者信息
-    except FileNotFoundError:
-        print("未找到数据文件，初始化空 volunteers 列表")
-        volunteers = [
-            {"id": 101, "name": "张三", "hours": 25},
-            {"id": 102, "name": "李四", "hours": 40},
-            {"id": 103, "name": "王五", "hours": 18},
-        ]  # 初始化空数据结构
-        return {"data": volunteers}
     except Exception as e: # 抛出404异常，下同
         raise HTTPException(status_code=404, detail=f"读取数据失败：{str(e)}")
 
